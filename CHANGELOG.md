@@ -1,5 +1,10 @@
 # 📰 ZCodec changelog
 
+## v0.2.7
+Released on December 28, 2026.
+
+* **FEAT**: Added optional DEFLATE and Zstandard backends. ([#cbf0e88](https://github.com/focale-editor/zcodec/commit/cbf0e88))
+
 ## v0.2.6
 Released on October 31, 2026.
 
