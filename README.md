@@ -4,7 +4,17 @@
 
 # ZCodec
 
-ZCodec provides dependency-free, synchronous codecs for DEFLATE, zlib, GZIP, BZIP2, XZ/LZMA2, Zstandard, TAR, and ZIP data. Its compression engines and archive parsers are implemented entirely in Dart: they do not import `dart:io`, call a native backend, or use FFI. The core API therefore works on the Dart VM and the Web.
+ZCodec provides dependency-free, synchronous codecs for DEFLATE, zlib, GZIP, BZIP2, XZ/LZMA2, Zstandard, TAR, and ZIP data. The portable implementation works on the Dart VM and the Web without importing `dart:io` or FFI.
+
+## Optional native acceleration
+
+[ZCodecNative](https://github.com/focale-editor/zcodec-native) provides source-built
+and WebAssembly engines. Call `await ZCodecNative.initialize()` in the isolate
+that performs compression. Existing codecs use the registered `ZCodecBackend`
+for whole-buffer DEFLATE (also used by zlib, GZIP and ZIP) and Zstandard.
+Archive structure, streaming DEFLATE conversion, Zstandard dictionary decoding
+and level-zero Zstandard encoding stay in Dart. Encoded bytes may vary between
+implementations. Call `ZCodecNative.unregister()` to restore portable conversion.
 
 ## Usage
 

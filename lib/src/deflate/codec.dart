@@ -38,7 +38,9 @@ final class DeflateEncoder extends ByteEncoder {
   Uint8List convert(List<int> input) {
     validateCompressionLevel(level);
     final Uint8List bytes = asBytes(input);
-    return _DeflateEncoder(bytes, level).encode();
+    // Keep ZCodec's canonical empty zlib streams and GZIP members byte-exact.
+    final ZCodecBackend? backend = bytes.isEmpty ? null : ZCodecBackend.current;
+    return backend?.deflate(bytes, level: level) ?? _DeflateEncoder(bytes, level).encode();
   }
 
   @override
@@ -84,7 +86,12 @@ final class DeflateDecoder extends ByteDecoder {
       throw RangeError.value(maximum, 'maxOutputBytes', 'Must not be negative');
     }
     try {
-      final BitReader reader = BitReader(asBytes(input));
+      final Uint8List bytes = asBytes(input);
+      final ZCodecBackend? backend = ZCodecBackend.current;
+      if (backend != null) {
+        return backend.inflate(bytes, maxOutputBytes: maximum ?? _unboundedOutput);
+      }
+      final BitReader reader = BitReader(bytes);
       final Uint8List result = _DeflateDecoder(reader, maximum ?? _unboundedOutput).decode();
       reader.alignToByte();
       return DeflateDecodeResult(data: result, bytesRead: reader.byteOffset);

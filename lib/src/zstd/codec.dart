@@ -44,7 +44,10 @@ final class ZstdEncoder extends ByteEncoder {
   @override
   Uint8List convert(List<int> input) {
     validateCompressionLevel(level);
-    return _encodeZstd(bytes: asBytes(input), level: level, checksum: checksum);
+    final Uint8List bytes = asBytes(input);
+    // Level zero explicitly requires uncompressed blocks.
+    final ZCodecBackend? backend = level == 0 ? null : ZCodecBackend.current;
+    return backend?.compressZstd(bytes, level: level, checksum: checksum) ?? _encodeZstd(bytes: bytes, level: level, checksum: checksum);
   }
 }
 
@@ -80,6 +83,10 @@ final class ZstdDecoder extends ByteDecoder {
     }
     if (maxInputBytes case final int limit when input.length > limit) {
       throw const ZCodecException('Zstandard input exceeds the byte limit');
+    }
+    final ZCodecBackend? backend = _dictionary == null ? ZCodecBackend.current : null;
+    if (backend != null) {
+      return backend.decompressZstd(asBytes(input), maxOutputBytes: maxOutputBytes ?? 0x7fffffff, maxWindowBytes: maxWindowBytes);
     }
     final ByteReader reader = ByteReader(asBytes(input));
     final _ZstdOutput output = _ZstdOutput(maximum: maxOutputBytes ?? 0x7fffffff);

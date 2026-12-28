@@ -7,6 +7,7 @@ library;
 
 export 'dart:convert' show Codec, Converter;
 
+export 'src/backend.dart';
 export 'src/bzip2.dart';
 export 'src/checksums.dart' show Adler32Accumulator, Crc32Accumulator, adler32, crc32;
 export 'src/codecs.dart' show BinaryCodec, BinaryDecoder, BinaryEncoder, ByteCodec, ByteDecoder, ByteEncoder, defaultCompressionLevel;

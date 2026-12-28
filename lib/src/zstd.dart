@@ -4,6 +4,7 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:zcodec/src/backend.dart';
 import 'package:zcodec/src/codecs.dart';
 import 'package:zcodec/src/exception.dart';
 import 'package:zcodec/src/io.dart';
